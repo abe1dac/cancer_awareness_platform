@@ -1,0 +1,407 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Cancer Types - Cancer Awareness Platform{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active" xmlns:category.id xmlns:category.id xmlns:category.id>Cancer Types</li>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="fw-bold">Cancer Types</h1>
+            <p class="text-muted">
+                Explore comprehensive information about different types of cancer,
+                including symptoms, treatments, prevention, and statistics.
+            </p>
+        </div>
+        {% if user.is_doctor %}
+        <div class="col-auto">
+            <a href="{% url 'cancer_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus-circle me-2"></i>Add New Cancer Type
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" id="filter-form">
+                        <!-- Search -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Search</label>
+                            <input type="text" class="form-control" name="query"
+                                   value="{{ request.GET.query }}"
+                                   placeholder="Search cancer types...">
+                        </div>
+
+                        <!-- Category -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Category</label>
+                            <select class="form-select" name="category">
+                                <option value="">All Categories</option>
+                                {% for category in all_categories %}
+                                <option value="{{ category.id }}"
+                                        {% if request.GET.category == category.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Gender -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Gender Affected</label>
+                            <select class="form-select" name="gender">
+                                <option value="">All Genders</option>
+                                <option value="male" {% if request.GET.gender == 'male' %}selected{% endif %}>
+                                    Male
+                                </option>
+                                <option value="female" {% if request.GET.gender == 'female' %}selected{% endif %}>
+                                    Female
+                                </option>
+                                <option value="both" {% if request.GET.gender == 'both' %}selected{% endif %}>
+                                    Both
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Sort By -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Sort By</label>
+                            <select class="form-select" name="sort">
+                                <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>
+                                    Name A-Z
+                                </option>
+                                <option value="-name" {% if request.GET.sort == '-name' %}selected{% endif %}>
+                                    Name Z-A
+                                </option>
+                                <option value="views" {% if request.GET.sort == 'views' %}selected{% endif %}>
+                                    Most Viewed
+                                </option>
+                                <option value="-created_at" {% if request.GET.sort == '-created_at' %}selected{% endif %}>
+                                    Most Recent
+                                </option>
+                                <option value="survival_rate_5_year" {% if request.GET.sort == 'survival_rate_5_year' %}selected{% endif %}>
+                                    Highest Survival Rate
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Apply Filters
+                            </button>
+                            <a href="{% url 'cancer_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-redo me-2"></i>Reset Filters
+                            </a>
+                        </div>
+                    </form>
+
+                    <!-- Categories List -->
+                    <hr class="my-4">
+                    <h6 class="fw-bold mb-3"><i class="fas fa-tags me-2"></i>Categories</h6>
+                    <div class="list-group list-group-flush">
+                        {% for category in all_categories %}
+                        <a href="?category={{ category.id }}"
+                           class="list-group-item list-group-item-action border-0 py-2 px-0 d-flex justify-content-between align-items-center
+                                  {% if request.GET.category == category.id|stringformat:"i"%}active{% endif %}">
+                            {{ category.name }}
+                            <span class="badge bg-primary rounded-pill">
+                                {{ category.cancertype_set.count }}
+                            </span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancer Types Grid -->
+        <div class="col-lg-9">
+            <!-- Results Info -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <span class="text-muted">
+                        Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ page_obj.paginator.count }} results
+                    </span>
+                </div>
+                <div class="d-flex gap-2">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-secondary active" id="grid-view">
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="list-view">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cancer Cards Grid View -->
+            <div id="cancer-grid" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                {% for cancer in page_obj %}
+                <div class="col">
+                    <div class="card h-100 cancer-card shadow-sm border-0">
+                        {% if cancer.featured_image %}
+                        <img src="{{ cancer.featured_image.url }}"
+                             class="card-img-top"
+                             alt="{{ cancer.name }}"
+                             style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
+                             style="height: 200px;">
+                            <i class="fas fa-stethoscope fa-4x text-secondary"></i>
+                        </div>
+                        {% endif %}
+
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title fw-bold mb-0">
+                                    <a href="{{ cancer.get_absolute_url }}" class="text-decoration-none text-dark">
+                                        {{ cancer.name }}
+                                    </a>
+                                </h5>
+                                {% if cancer.is_featured %}
+                                <span class="badge bg-warning"><i class="fas fa-star"></i> Featured</span>
+                                {% endif %}
+                            </div>
+
+                            {% if cancer.category %}
+                            <span class="badge bg-info mb-3">{{ cancer.category.name }}</span>
+                            {% endif %}
+
+                            <p class="card-text text-muted small mb-3">
+                                {{ cancer.overview|striptags|truncatewords:25 }}
+                            </p>
+
+                            <!-- Quick Stats -->
+                            <div class="mb-3">
+                                {% if cancer.survival_rate_5_year %}
+                                <div class="d-flex align-items-center mb-2">
+                                    <small class="text-muted me-2">5-Year Survival Rate:</small>
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar bg-success"
+                                             role="progressbar"
+                                             style="width:{{ cancer.survival_rate_5_year }}%"
+                                             aria-valuenow="{{ cancer.survival_rate_5_year }}"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100">
+                                        </div>
+                                    </div>
+                                    <small class="fw-bold ms-2">{{ cancer.survival_rate_5_year }}%</small>
+                                </div>
+                                {% endif %}
+
+                                {% if cancer.incidence_rate %}
+                                <div class="d-flex justify-content-between small text-muted mb-1">
+                                    <span>Incidence Rate:</span>
+                                    <span>{{ cancer.incidence_rate }} per 100k</span>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Symptoms Preview -->
+                            {% if cancer.symptoms.all %}
+                            <div class="mb-3">
+                                <small class="text-muted d-block mb-1">Common Symptoms:</small>
+                                <div class="d-flex flex-wrap gap-1">
+                                    {% for symptom in cancer.symptoms.all|slice:":3" %}
+                                    <span class="badge bg-light text-dark border">{{ symptom.name }}</span>
+                                    {% endfor %}
+                                    {% if cancer.symptoms.count > 3 %}
+                                    <span class="badge bg-light text-dark border">+{{ cancer.symptoms.count|add:"-3" }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="card-footer bg-white border-top-0 pt-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="text-muted small">
+                                    <i class="fas fa-eye"></i> {{ cancer.views|intcomma }}
+                                    <i class="fas fa-heart text-danger ms-2"></i> {{ cancer.total_reactions|intcomma }}
+                                    <i class="fas fa-comment ms-2"></i> {{ cancer.total_comments|intcomma }}
+                                </div>
+                                <a href="{{ cancer.get_absolute_url }}" class="btn btn-sm btn-primary">
+                                    Learn More <i class="fas fa-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center py-5">
+                            <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                            <h4 class="fw-bold">No Cancer Types Found</h4>
+                            <p class="text-muted">
+                                No cancer types match your search criteria. Try adjusting your filters.
+                            </p>
+                            <a href="{% url 'cancer_list' %}" class="btn btn-primary">
+                                <i class="fas fa-redo me-2"></i>Reset Filters
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Cancer List View (Hidden by default) -->
+            <div id="cancer-list" class="d-none">
+                {% for cancer in page_obj %}
+                <div class="card shadow-sm border-0 mb-3">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-3">
+                                {% if cancer.featured_image %}
+                                <img src="{{ cancer.featured_image.url }}"
+                                     class="img-fluid rounded"
+                                     alt="{{ cancer.name }}"
+                                     style="height: 150px; object-fit: cover;">
+                                {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                                     style="height: 150px;">
+                                    <i class="fas fa-stethoscope fa-3x text-secondary"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-9">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h5 class="fw-bold mb-1">
+                                            <a href="{{ cancer.get_absolute_url }}" class="text-decoration-none">
+                                                {{ cancer.name }}
+                                            </a>
+                                        </h5>
+                                        {% if cancer.category %}
+                                        <span class="badge bg-info">{{ cancer.category.name }}</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if cancer.is_featured %}
+                                    <span class="badge bg-warning"><i class="fas fa-star"></i></span>
+                                    {% endif %}
+                                </div>
+
+                                <p class="text-muted mb-2">
+                                    {{ cancer.overview|striptags|truncatewords:30 }}
+                                </p>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        {% if cancer.survival_rate_5_year %}
+                                        <small class="text-muted me-3">
+                                            <i class="fas fa-heartbeat text-success"></i>
+                                            {{ cancer.survival_rate_5_year }}% 5-year survival
+                                        </small>
+                                        {% endif %}
+                                        <small class="text-muted">
+                                            <i class="fas fa-eye"></i> {{ cancer.views|intcomma }}
+                                        </small>
+                                    </div>
+                                    <a href="{{ cancer.get_absolute_url }}" class="btn btn-sm btn-outline-primary">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                {{ num }}
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // View toggle functionality
+    $('#grid-view').on('click', function() {
+        $(this).addClass('active').removeClass('btn-outline-secondary');
+        $('#list-view').removeClass('active').addClass('btn-outline-secondary');
+        $('#cancer-grid').removeClass('d-none');
+        $('#cancer-list').addClass('d-none');
+        localStorage.setItem('cancerView', 'grid');
+    });
+
+    $('#list-view').on('click', function() {
+        $(this).addClass('active').removeClass('btn-outline-secondary');
+        $('#grid-view').removeClass('active').addClass('btn-outline-secondary');
+        $('#cancer-grid').addClass('d-none');
+        $('#cancer-list').removeClass('d-none');
+        localStorage.setItem('cancerView', 'list');
+    });
+
+    // Load saved view preference
+    const savedView = localStorage.getItem('cancerView') || 'grid';
+    if (savedView === 'list') {
+        $('#list-view').click();
+    }
+
+    // Auto-submit filter form on select change
+    $('select[name="sort"]').on('change', function() {
+        $('#filter-form').submit();
+    });
+});
+</script>
+{% endblock %}

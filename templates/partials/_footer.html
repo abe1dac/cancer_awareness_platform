@@ -1,0 +1,93 @@
+<footer class="bg-dark text-light pt-5 pb-4 mt-5">
+    <div class="container">
+        <div class="row">
+            <!-- Platform Info -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <h5 class="text-uppercase mb-4">
+                    <i class="fas fa-heartbeat text-primary me-2"></i>CancerAware
+                </h5>
+                <p class="text-muted">
+                    A comprehensive cancer awareness platform providing reliable information,
+                    support, and resources for patients, families, and medical professionals.
+                </p>
+                <div class="social-links mt-3">
+                    <a href="#" class="text-light me-3"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-light me-3"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-light me-3"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="text-light"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="col-lg-2 col-md-6 mb-4">
+                <h5 class="text-uppercase mb-4">Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <a href="{% url 'home' %}" class="text-muted text-decoration-none">Home</a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="{% url 'cancer_list' %}" class="text-muted text-decoration-none">Cancer Types</a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="{% url 'resource_list' %}" class="text-muted text-decoration-none">Resources</a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="{% url 'statistics_dashboard' %}" class="text-muted text-decoration-none">Statistics</a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="{% url 'faq_list' %}" class="text-muted text-decoration-none">FAQ</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Helpful Resources -->
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h5 class="text-uppercase mb-4">Emergency Contacts</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-phone-alt text-primary me-2"></i>
+                        <span class="text-muted">National Cancer Helpline: 1-800-4-CANCER</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-hospital text-primary me-2"></i>
+                        <span class="text-muted">Emergency Medical Services: 911</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-comments text-primary me-2"></i>
+                        <span class="text-muted">Crisis Support: 1-800-273-8255</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Newsletter -->
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h5 class="text-uppercase mb-4">Stay Informed</h5>
+                <p class="text-muted">Subscribe to our newsletter for updates</p>
+                <form class="newsletter-form">
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control" placeholder="Your email" required>
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <hr class="bg-light mb-4">
+
+        <!-- Copyright & Links -->
+        <div class="row align-items-center">
+            <div class="col-md-6 mb-3 mb-md-0">
+                <p class="text-muted mb-0">
+                    &copy; 2024 CancerAware. All rights reserved.
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="{% url 'privacy_policy' %}" class="text-muted text-decoration-none me-3">Privacy Policy</a>
+                <a href="{% url 'terms_of_service' %}" class="text-muted text-decoration-none me-3">Terms of Service</a>
+                <a href="{% url 'contact_us' %}" class="text-muted text-decoration-none">Contact Us</a>
+            </div>
+        </div>
+    </div>
+</footer>

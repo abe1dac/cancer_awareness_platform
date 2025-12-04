@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Login - Cancer Awareness Platform{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Login</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-4">
+                <h2 class="text-center mb-0">Login</h2>
+                <p class="text-center text-muted mb-0">Access your account</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <a href="{% url 'password_reset' %}" class="text-decoration-none">
+                            Forgot your password?
+                        </a>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="mb-2">Don't have an account?</p>
+                    <a href="{% url 'register' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctor Info -->
+        <div class="card mt-4 border-0 shadow-sm">
+            <div class="card-body text-center">
+                <h5 class="card-title">Are you a medical professional?</h5>
+                <p class="card-text text-muted">
+                    Join our platform as a verified doctor to share your knowledge
+                    and help others.
+                </p>
+                <a href="{% url 'register' %}?user_type=doctor" class="btn btn-success">
+                    <i class="fas fa-user-md me-2"></i>Register as Doctor
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

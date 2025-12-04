@@ -1,0 +1,153 @@
+<header class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+        <!-- Logo -->
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <i class="fas fa-heartbeat text-primary me-2"></i>
+            <span class="fw-bold">Cancer</span>Aware
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navigation -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'home' %}">
+                        <i class="fas fa-home"></i> Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'cancer_list' %}">
+                        <i class="fas fa-stethoscope"></i> Cancer Types
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'resource_list' %}">
+                        <i class="fas fa-book-medical"></i> Resources
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'statistics_dashboard' %}">
+                        <i class="fas fa-chart-line"></i> Statistics
+                    </a>
+                </li>
+                {% if user.is_doctor %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'cancer_create' %}">
+                        <i class="fas fa-plus-circle"></i> Create Post
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <!-- Search Form -->
+            <form class="d-flex me-3" action="{% url 'cancer_list' %}" method="get">
+                <div class="input-group">
+                    <input type="search" class="form-control" placeholder="Search cancer types..."
+                           name="query" value="{{ request.GET.query }}">
+                    <button class="btn btn-outline-primary" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- User Menu -->
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                <!-- Notifications -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link position-relative" href="#" id="notificationDropdown"
+                       data-bs-toggle="dropdown">
+                        <i class="fas fa-bell"></i>
+                        {% if unread_notifications > 0 %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            {{ unread_notifications }}
+                            <span class="visually-hidden">unread notifications</span>
+                        </span>
+                        {% endif %}
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown">
+                        <h6 class="dropdown-header">Notifications</h6>
+                        <div class="notification-list" style="max-height: 300px; overflow-y: auto;">
+                            {% for notification in notifications|slice:":5" %}
+                            <a class="dropdown-item notification-item {% if not notification.is_read %}unread{% endif %}"
+                               href="{% url 'notification_detail' notification.id %}">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0 me-2">
+                                        <i class="fas fa-{{ notification.icon }} text-{{ notification.type }}"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="small">{{ notification.title }}</div>
+                                        <div class="text-muted smaller">{{ notification.created_at|timesince }} ago</div>
+                                    </div>
+                                </div>
+                            </a>
+                            {% empty %}
+                            <div class="dropdown-item text-muted">No notifications</div>
+                            {% endfor %}
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-center" href="{% url 'notifications' %}">
+                            View All Notifications
+                        </a>
+                    </div>
+                </li>
+
+                <!-- User Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown"
+                       data-bs-toggle="dropdown">
+                        {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}"
+                             class="rounded-circle" width="30" height="30">
+                        {% else %}
+                        <i class="fas fa-user-circle"></i>
+                        {% endif %}
+                        <span class="ms-1">{{ user.get_full_name|default:user.username }}</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        {% if user.is_doctor %}
+                        <span class="dropdown-header">
+                            <i class="fas fa-user-md text-success"></i> Doctor
+                        </span>
+                        <a class="dropdown-item" href="{% url 'doctor_profile' %}">
+                            <i class="fas fa-id-card"></i> Doctor Profile
+                        </a>
+                        {% endif %}
+                        <a class="dropdown-item" href="{% url 'profile' %}">
+                            <i class="fas fa-user"></i> My Profile
+                        </a>
+                        <a class="dropdown-item" href="{% url 'dashboard' %}">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                        <a class="dropdown-item" href="{% url 'saved_articles' %}">
+                            <i class="fas fa-bookmark"></i> Saved Articles
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="{% url 'profile_update' %}">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a class="dropdown-item" href="{% url 'logout' %}">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'login' %}">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-primary ms-2" href="{% url 'register' %}">
+                        <i class="fas fa-user-plus"></i> Register
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</header>
